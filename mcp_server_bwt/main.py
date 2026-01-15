@@ -26,8 +26,9 @@ mcp = FastMCP(
 # API configuration
 API_BASE_URL = "https://ssl.bing.com/webmaster/api.svc/json"
 API_KEY = os.getenv("BING_WEBMASTER_API_KEY")
+TEST_MODE = os.getenv("MCP_TEST_MODE", "false").lower() == "true"
 
-if not API_KEY:
+if not API_KEY and not TEST_MODE:
     raise ValueError("BING_WEBMASTER_API_KEY environment variable is required")
 
 
@@ -64,6 +65,10 @@ class BingWebmasterAPI:
         params: Optional[Dict[str, Any]] = None,
     ) -> Any:
         """Make a request to the Bing API and handle OData responses."""
+        if TEST_MODE:
+            # Return mock data for testing
+            return self._get_mock_data(endpoint, json_data, params)
+
         if not self.client:
             raise RuntimeError(
                 "API client not initialized. Use 'async with api:' context manager."
@@ -109,6 +114,261 @@ class BingWebmasterAPI:
             logger.error(f"Request failed: {str(e)}")
             raise
 
+    def _get_mock_data(self, endpoint: str, json_data: Optional[Dict[str, Any]] = None, params: Optional[Dict[str, Any]] = None) -> Any:
+        """Return mock data for testing purposes."""
+        # Mock data for various endpoints
+        if "GetUserSites" in endpoint:
+            return [
+                {
+                    "url": "https://example.com",
+                    "verified": True,
+                    "verificationMethod": "DNS",
+                    "dateAdded": "2024-01-01T00:00:00Z",
+                    "__type": "Site:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetQueryStats" in endpoint:
+            return [
+                {
+                    "query": "test query",
+                    "clicks": 100,
+                    "impressions": 1000,
+                    "ctr": 10.0,
+                    "position": 5.5,
+                    "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetPageStats" in endpoint:
+            return [
+                {
+                    "page": "https://example.com/page1",
+                    "clicks": 50,
+                    "impressions": 500,
+                    "ctr": 10.0,
+                    "position": 6.0,
+                    "__type": "PageStats:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetRankAndTrafficStats" in endpoint:
+            return {
+                "clicks": 1000,
+                "impressions": 10000,
+                "ctr": 10.0,
+                "position": 5.0,
+                "__type": "RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetCrawlStats" in endpoint:
+            return [
+                {
+                    "date": "2024-01-01",
+                    "crawledPages": 100,
+                    "errors": 5,
+                    "__type": "CrawlStats:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetCrawlIssues" in endpoint:
+            return [
+                {
+                    "url": "https://example.com/error",
+                    "issueType": "404",
+                    "__type": "CrawlIssue:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetUrlSubmissionQuota" in endpoint:
+            return {
+                "dailyQuota": 10000,
+                "remaining": 5000,
+                "__type": "UrlSubmissionQuota:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetContentSubmissionQuota" in endpoint:
+            return {
+                "dailyQuota": 1000,
+                "remaining": 500,
+                "__type": "ContentSubmissionQuota:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetLinkCounts" in endpoint:
+            return {
+                "totalLinks": 1000,
+                "domainLinks": 500,
+                "__type": "LinkCounts:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetBlockedUrls" in endpoint:
+            return [
+                {
+                    "url": "https://example.com/blocked",
+                    "__type": "BlockedUrl:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetDeepLinkBlocks" in endpoint:
+            return [
+                {
+                    "urlPattern": "https://example.com/*",
+                    "__type": "DeepLinkBlock:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetQueryParameters" in endpoint:
+            return [
+                {
+                    "parameter": "utm_source",
+                    "__type": "QueryParameter:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetSiteRoles" in endpoint:
+            return [
+                {
+                    "userEmail": "user@example.com",
+                    "role": "Admin",
+                    "__type": "SiteRoles:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetFeeds" in endpoint:
+            return [
+                {
+                    "feedUrl": "https://example.com/sitemap.xml",
+                    "__type": "Feed:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetCountryRegionSettings" in endpoint:
+            return [
+                {
+                    "countryCode": "US",
+                    "__type": "CountryRegionSettings:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetActivePagePreviewBlocks" in endpoint:
+            return [
+                {
+                    "blockUrl": "https://example.com/blocked",
+                    "__type": "PagePreviewBlock:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetFetchedUrls" in endpoint:
+            return [
+                {
+                    "url": "https://example.com/fetched",
+                    "__type": "FetchedUrl:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetConnectedPages" in endpoint:
+            return [
+                {
+                    "url": "https://example.com/connected",
+                    "__type": "ConnectedPage:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetChildrenUrlInfo" in endpoint:
+            return [
+                {
+                    "url": "https://example.com/child",
+                    "__type": "ChildUrlInfo:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetChildrenUrlTrafficInfo" in endpoint:
+            return [
+                {
+                    "url": "https://example.com/child",
+                    "clicks": 10,
+                    "__type": "ChildUrlTrafficInfo:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetFeedDetails" in endpoint:
+            return {
+                "feedUrl": "https://example.com/sitemap.xml",
+                "status": "Active",
+                "__type": "FeedDetails:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetPageQueryStats" in endpoint:
+            return [
+                {
+                    "query": "test",
+                    "clicks": 10,
+                    "__type": "PageQueryStats:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetQueryTrafficStats" in endpoint:
+            return {
+                "clicks": 100,
+                "impressions": 1000,
+                "__type": "QueryTrafficStats:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetSiteMoves" in endpoint:
+            return [
+                {
+                    "oldUrl": "https://old.com",
+                    "newUrl": "https://new.com",
+                    "__type": "SiteMove:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetKeyword" in endpoint or "GetKeywordData" in endpoint:
+            return {
+                "query": "test",
+                "clicks": 100,
+                "impressions": 1000,
+                "__type": "KeywordData:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetRelatedKeywords" in endpoint:
+            return [
+                {
+                    "query": "related",
+                    "__type": "RelatedKeyword:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetKeywordStats" in endpoint:
+            return {
+                "query": "test",
+                "clicks": 100,
+                "__type": "KeywordStats:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetUrlInfo" in endpoint:
+            return {
+                "url": "https://example.com",
+                "indexed": True,
+                "__type": "UrlInfo:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetCrawlSettings" in endpoint:
+            return {
+                "crawlRate": "Normal",
+                "__type": "CrawlSettings:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetUrlLinks" in endpoint:
+            return {
+                "links": [
+                    {"url": "https://example.com/link"}
+                ],
+                "__type": "LinkDetails:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetQueryPageStats" in endpoint:
+            return [
+                {
+                    "page": "https://example.com/page",
+                    "clicks": 10,
+                    "__type": "QueryPageStats:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        elif "GetQueryPageDetailStats" in endpoint:
+            return {
+                "clicks": 10,
+                "impressions": 100,
+                "__type": "DetailedQueryStats:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetFetchedUrlDetails" in endpoint:
+            return {
+                "url": "https://example.com/fetched",
+                "status": "Success",
+                "__type": "FetchedUrlDetails:#Microsoft.Bing.Webmaster.Api"
+            }
+        elif "GetUrlTrafficInfo" in endpoint:
+            return [
+                {
+                    "url": "https://example.com",
+                    "clicks": 100,
+                    "__type": "UrlTrafficInfo:#Microsoft.Bing.Webmaster.Api"
+                }
+            ]
+        else:
+            # Default success response for POST operations
+            return {"success": True}
+
     def _ensure_type_field(self, data: Any, type_name: str) -> Any:
         """Ensure __type field is present for MCP compatibility."""
         if isinstance(data, list):
@@ -121,7 +381,7 @@ class BingWebmasterAPI:
 
 
 # Create global API instance
-api = BingWebmasterAPI(API_KEY)
+api = BingWebmasterAPI(API_KEY or "test_key")
 
 
 # Site Management Tools

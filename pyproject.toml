@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mcp-server-bing-webmaster"
+name = "iflow-mcp_isiahw1_mcp-server-bing-webmaster"
 authors = [
   { name = "Isiah Wheeler", email = "github@isiahwheeler.com" },
 ]
@@ -53,7 +53,7 @@ packages = ["mcp_server_bwt"]
 path = "mcp_server_bwt/version.py"
 
 [project.scripts]
-mcp-server-bing-webmaster = "mcp_server_bwt.main:app"
+iflow-mcp-isiahw1-mcp-server-bing-webmaster = "mcp_server_bwt.main:app"
 
 [tool.pytest.ini_options]
 pythonpath = "mcp_server_bwt"
